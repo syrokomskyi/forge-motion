@@ -52,7 +52,7 @@ export class ScopedBlobStore {
       renameSync(tmp, target); // atomic on same fs; renameSync fails EEXIST-free, so guard above
     } catch (e) {
       if (existsSync(target)) return { hash, bytes: String(bytes.length), media_type: mediaType };
-      throw new MotionError("IO_ERROR", `publish failed: ${String(e)}`, { retryable: false });
+      throw new MotionError("IO_FAILED", `publish failed: ${String(e)}`, { retryable: false });
     }
     const dirFd = openSync(dir, "r");
     try {
@@ -74,7 +74,7 @@ export class ScopedBlobStore {
       while (off < bytes.length) {
         const n = readSync(fd, bytes, off, bytes.length - off, null);
         if (n === 0)
-          throw new MotionError("CONFLICT", `blob ${blob.hash} truncated: ${off} of ${blob.bytes} bytes — integrity violation`);
+          throw new MotionError("HASH_MISMATCH", `blob ${blob.hash} truncated: ${off} of ${blob.bytes} bytes — integrity violation`);
         off += n;
       }
     } finally {
@@ -82,7 +82,7 @@ export class ScopedBlobStore {
     }
     const actual = createHash("sha256").update(bytes).digest("hex");
     if (actual !== blob.hash)
-      throw new MotionError("CONFLICT", `blob ${blob.hash} rehash mismatch (got ${actual}) — tampered or truncated object`);
+      throw new MotionError("HASH_MISMATCH", `blob ${blob.hash} rehash mismatch (got ${actual}) — tampered or truncated object`);
     return bytes;
   }
 

@@ -18,7 +18,7 @@ export class GateRegistry {
   register(result: GateResult): void {
     const existing = this.results.get(result.gate);
     if (existing && existing !== result)
-      throw new MotionError("CONFLICT", `gate ${result.gate} already has a registered result at this revision`);
+      throw new MotionError("INVALID_SCHEMA", `gate ${result.gate} already has a registered result at this revision`);
     this.results.set(result.gate, result);
   }
   get(gate: string): GateResult | undefined {

@@ -28,7 +28,7 @@ export function validateCut(cut: Cut, store: RecordStore): Finding[] {
     if (src.end - src.start !== dst.end - dst.start)
       push("INVALID_SCHEMA", path, "source/destination lengths differ — speed change is not a B2 feature");
     if (dst.start !== cursor)
-      push(dst.start > cursor ? "INVALID_SCHEMA" : "CONFLICT", path, `destination ${dst.start} ${dst.start > cursor ? "leaves a gap" : "overlaps"} at ${cursor} — hard-cut track requires exact coverage`);
+      push("INVALID_SCHEMA", path, `destination ${dst.start} ${dst.start > cursor ? "leaves a gap" : "overlaps"} at ${cursor} — hard-cut track requires exact coverage`);
     cursor = dst.end;
     try {
       const { record } = resolveRef(clip.take, store, { kind: "take" });

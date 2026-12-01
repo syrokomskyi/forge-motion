@@ -31,7 +31,7 @@ describe("M08-T01 scoped blob store", () => {
   it("negative: tampered object errors on read", () => {
     const target = join(dir, "objects", "project", "warpgogol-ad", blob.hash);
     writeFileSync(target, "tampered!");
-    fail(() => store.read(blob), "CONFLICT");
+    fail(() => store.read(blob), "HASH_MISMATCH");
     writeFileSync(target, bytes); // restore
   });
   it("negative: path traversal and cross-scope denied", () => {

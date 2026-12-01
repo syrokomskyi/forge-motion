@@ -63,6 +63,9 @@ export type Knowledge = { schema: "forge-motion/knowledge@1"; id: Id; scope: Sco
 export type Change = { schema: "forge-motion/change@1"; id: Id; scope: Scope; base: Hash; reads: ReadonlyArray<Ref>; writes: ReadonlyArray<Ref>; intent: string; protected: ReadonlyArray<Ref> };
 export type Release = { schema: "forge-motion/release@1"; id: Id; scope: Scope; cut: Ref; master: Blob; receipts: ReadonlyArray<Ref>; reviews: ReadonlyArray<Ref>; handoff_manifest: Hash };
 export type Operation = { schema: "forge-motion/operation@1"; id: Id; scope: Scope; provider: Id; request_hash: Hash; currency: string; reserve_minor: UInt; actual_minor: UInt | null; state: "RESERVED" | "DISPATCHING" | "SUBMITTED" | "SUCCEEDED" | "FAILED" | "UNKNOWN" | "CANCELLED"; provider_id: string | null; idempotency_key: string };
+/** Runtime adapter contract types (interfaces.ts — not stored records). */
+export type RenderRequest = { job: Id; snapshot: Snapshot; snapshotHash: Hash; source: Path; outputDir: Path; frameRange: Range; authorization: Hash };
+export type AdapterResult = { artifact: Blob; receipt: Receipt; logHash: Hash };
 export type Reference = { schema: "forge-motion/reference@1"; id: Id; scope: Scope; source: string; time_range: Range; rate: Rate; observation: string; inference: string; rights: Rights; evidence: ReadonlyArray<Hash> };
 export type Assignment = { schema: "forge-motion/assignment@1"; id: Id; scope: Scope; principal: Id; role: Id; read_scope: ReadonlyArray<Ref>; write_scope: ReadonlyArray<Ref>; base: Hash; authority_receipt: Hash };
 

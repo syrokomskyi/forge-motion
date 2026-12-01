@@ -1,4 +1,4 @@
-/** Typed Motion error vocabulary (blueprint contracts/interfaces.ts ErrorCode). */
+/** Typed Motion error vocabulary — exact contract set (contracts/interfaces.ts ErrorCode). */
 export type ErrorCode =
   | "INVALID_SCHEMA"
   | "UNRESOLVED_REF"
@@ -9,10 +9,12 @@ export type ErrorCode =
   | "RIGHTS_UNKNOWN"
   | "BUDGET_EXCEEDED"
   | "EXTERNAL_UNKNOWN"
-  | "CORE_GAP"
+  | "HASH_MISMATCH"
+  | "CYCLE"
+  | "IO_FAILED"
+  | "CANCELLED"
   | "GATE_FAILED"
-  | "CONFLICT"
-  | "IO_ERROR";
+  | "CORE_GAP";
 
 export class MotionError extends Error {
   readonly code: ErrorCode;

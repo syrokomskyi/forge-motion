@@ -64,7 +64,7 @@ export function runApproved(
           if ((error as NodeJS.ErrnoException).code === "ENOENT")
             return reject(new MotionError("MISSING_CAPABILITY", `binary ${approved.binary} absent`, { cause: error }));
           if (error.killed || (opts.signal?.aborted ?? false))
-            return reject(new MotionError("CONFLICT", `process cancelled (killed=${error.killed})`, { cause: error }));
+            return reject(new MotionError("CANCELLED", `process cancelled (killed=${error.killed})`, { cause: error }));
           // non-zero exit is a result, not a thrown error
           return resolve({ code: typeof error.code === "number" ? error.code : -1, stdout: String(stdout), stderr: String(stderr), durationMs });
         }

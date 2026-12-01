@@ -73,7 +73,7 @@ describe("M06-T02 timeline validation", () => {
   });
   it("negative: overlap rejects", () => {
     const overlap = cut([clip(["0", "180"], ["0", "180"]), clip(["0", "180"], ["100", "280"])], "360");
-    expect(validateCut(overlap, store).some((f) => f.code === "CONFLICT")).toBe(true);
+    expect(validateCut(overlap, store).some((f) => f.code === "INVALID_SCHEMA")).toBe(true);
   });
   it("negative: source overrun past take frames rejects", () => {
     const over = cut([clip(["0", "200"], ["0", "200"]), clip(["0", "160"], ["200", "360"])]);

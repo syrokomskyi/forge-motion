@@ -45,7 +45,7 @@ const registry = new Map<string, Migration>();
 
 export function registerMigration(m: Migration): void {
   const key = `${m.from}->${m.to}`;
-  if (registry.has(key)) throw new MotionError("CONFLICT", `migration ${key} already registered`);
+  if (registry.has(key)) throw new MotionError("INVALID_SCHEMA", `migration ${key} already registered`);
   registry.set(key, m);
 }
 
