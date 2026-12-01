@@ -158,7 +158,10 @@ describe("M15-T03 recovery and reconciliation", () => {
     l.raiseCap("1000", { id: "operator", kind: "human" });
     l.reserve("op-1", { currency: "USD", upperMinor: "100" }, "i1");
     l.markDispatching("op-1", "p-1");
-    // simulate crash: reload while DISPATCHING → recover() marks UNKNOWN
+    // simulate restart: close the first writer (every mutation persists
+    // synchronously, so closed and crashed states are byte-identical), reopen
+    // while DISPATCHING → recover() marks UNKNOWN
+    l.close();
     const l2 = new BudgetLedger(path);
     const held = l2.recover();
     expect(held.map((e) => e.operation)).toEqual(["op-1"]);

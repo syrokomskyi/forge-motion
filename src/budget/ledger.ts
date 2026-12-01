@@ -8,7 +8,7 @@
  * fake refund. Actual overrun is recorded and freezes all further spend;
  * cap increase requires a human actor.
  */
-import { existsSync, mkdirSync, openSync, readFileSync, renameSync, closeSync, writeSync, fsyncSync } from "node:fs";
+import { existsSync, mkdirSync, openSync, readFileSync, renameSync, closeSync, unlinkSync, writeSync, fsyncSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { MotionError, type Result } from "../errors.js";
 import type { Hash, Id, Operation, UInt } from "../domain/records.js";
@@ -46,20 +46,132 @@ const writeAtomic = (path: string, data: string): void => {
   renameSync(tmp, path);
 };
 
+/** Held lock paths for this process — one exit hook reclaims all. */
+const heldLocks = new Set<string>();
+let exitHookArmed = false;
+function armExitHook(): void {
+  if (exitHookArmed) return;
+  exitHookArmed = true;
+  process.on("exit", () => {
+    for (const p of heldLocks) {
+      try {
+        unlinkSync(p);
+      } catch {
+        /* best-effort — a crashed process leaves reclaim to the next opener */
+      }
+    }
+  });
+}
+
 export class BudgetLedger {
-  private doc: LedgerDoc;
+  private doc!: LedgerDoc; // definitely assigned via loadOrCreate() in constructor
+  private readonly lockPath: string;
+  private closed = false;
   constructor(private path: string) {
-    if (existsSync(path)) {
-      this.doc = JSON.parse(readFileSync(path, "utf8")) as LedgerDoc;
+    // I07 money invariant: exactly one authoritative writer may hold a ledger
+    // (S09 — aggregate must never exceed cap). Cross-process exclusion is an
+    // atomic create-exclusive lockfile; contention fails closed. A lock whose
+    // recorded pid is dead is reclaimed automatically; a lock held by a live
+    // process (or by this same process — in-process double-open is a bug)
+    // denies with a visible remediation path.
+    this.lockPath = `${path}.lock`;
+    this.acquireLock();
+    try {
+      this.loadOrCreate();
+    } catch (e) {
+      this.releaseLock();
+      throw e;
+    }
+  }
+
+  private loadOrCreate(): void {
+    if (existsSync(this.path)) {
+      this.doc = JSON.parse(readFileSync(this.path, "utf8")) as LedgerDoc;
       if (this.doc.schema !== "forge-motion/budget-ledger@1")
-        throw new MotionError("INVALID_SCHEMA", `ledger ${path} is not a forge-motion/budget-ledger@1 document`);
+        throw new MotionError("INVALID_SCHEMA", `ledger ${this.path} is not a forge-motion/budget-ledger@1 document`);
     } else {
       this.doc = { schema: "forge-motion/budget-ledger@1", currency: "USD", cap_minor: "0", frozen: false, entries: [] };
       this.persist();
     }
   }
 
+
+  private acquireLock(): void {
+    armExitHook();
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const fd = openSync(this.lockPath, "wx", 0o600); // atomic create-exclusive — the cross-process mutex
+        try {
+          writeSync(fd, JSON.stringify({ pid: process.pid, acquiredAt: new Date().toISOString() }));
+          fsyncSync(fd);
+        } finally {
+          closeSync(fd);
+        }
+        heldLocks.add(this.lockPath);
+        return;
+      } catch (e) {
+        if ((e as NodeJS.ErrnoException).code !== "EEXIST")
+          throw new MotionError("IO_FAILED", `ledger lock acquisition failed: ${String(e)}`, { retryable: false });
+        if (attempt === 0 && this.reclaimDeadLock()) continue;
+        throw new MotionError(
+          "DENIED",
+          `ledger ${this.path} locked by a live writer — exactly one authoritative writer may hold a budget ledger (I07/S09). If the holder crashed, remove ${this.lockPath} after verifying the process is dead.`,
+          { retryable: false },
+        );
+      }
+    }
+  }
+
+  /** Reclaim only when the recorded holder is provably dead (or the lock is a
+   *  partial write from a constructor-time crash). A live pid — including this
+   *  same process double-opening — is never reclaimed. */
+  private reclaimDeadLock(): boolean {
+    let holderPid: number | null = null;
+    try {
+      const parsed = JSON.parse(readFileSync(this.lockPath, "utf8")) as { pid?: unknown };
+      holderPid = typeof parsed.pid === "number" ? parsed.pid : null;
+    } catch {
+      holderPid = null; // unparsable partial write — creator crashed before use
+    }
+    if (holderPid !== null) {
+      try {
+        process.kill(holderPid, 0);
+        return false; // alive — never reclaim (pid-reuse residual documented in the audit)
+      } catch {
+        /* dead — fall through to reclaim */
+      }
+    }
+    try {
+      unlinkSync(this.lockPath);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  private releaseLock(): void {
+    heldLocks.delete(this.lockPath);
+    try {
+      unlinkSync(this.lockPath);
+    } catch {
+      /* already gone — release is idempotent */
+    }
+  }
+
+  /** Release the single-writer lock. After close() the instance must not be
+   *  mutated — a reopen creates a fresh instance (the restart pattern). */
+  close(): void {
+    if (this.closed) return;
+    this.closed = true;
+    this.releaseLock();
+  }
+
+  private assertOpen(): void {
+    if (this.closed) throw new MotionError("DENIED", "ledger instance closed — reopen the path for a fresh writer session", { retryable: false });
+  }
+
   private persist(): void {
+    this.assertOpen();
     writeAtomic(this.path, JSON.stringify(this.doc));
   }
 

@@ -64,6 +64,7 @@ describe("M15-T01 budget ledger", () => {
     l.markDispatching("op-1");
     l.markSubmitted("op-1", "p1");
     l.markUnknown("op-1"); // crash after send
+    l.close(); // close before reopen — same-process double-open is denied by the writer lock
     const l2 = new BudgetLedger(path); // "restart"
     expect(l2.totals().reserved).toBe(300n);
     expect(l2.canReserve("701")).toBe(false); // unknown still holds
@@ -71,6 +72,28 @@ describe("M15-T01 budget ledger", () => {
     l2.reconcileCommitted("op-1", "300");
     expect(l2.totals().committed).toBe(300n);
   });
+  it("S09 writer lock: live double-open denied, close re-enables, stale dead-pid reclaimed", () => {
+    const path = join(tmp(), "l.json");
+    const l = new BudgetLedger(path);
+    l.raiseCap("2000", { id: "operator", kind: "human" });
+    // a second writer on the same path while the first is live → DENIED (I07)
+    fail(() => new BudgetLedger(path), "DENIED");
+    // even read-mostly construction is exclusive — cap arithmetic must never
+    // interleave across two in-memory doc copies
+    l.close();
+    const l2 = new BudgetLedger(path); // close re-enables
+    l2.close();
+    // stale lock with a dead pid is reclaimed automatically
+    const { writeFileSync } = require("node:fs") as typeof import("node:fs");
+    writeFileSync(`${path}.lock`, JSON.stringify({ pid: 99999999, acquiredAt: new Date().toISOString() }));
+    const l3 = new BudgetLedger(path); // dead pid 99999999 → reclaimed
+    l3.close();
+    // corrupted lock (partial write from constructor-time crash) is also reclaimable
+    writeFileSync(`${path}.lock`, "{partial");
+    const l4 = new BudgetLedger(path);
+    l4.close();
+  });
+
   it("overrun freezes spend; cap increase needs human; release needs proof", () => {
     const l = new BudgetLedger(join(tmp(), "l.json"));
     l.raiseCap("100", { id: "operator", kind: "human" });
