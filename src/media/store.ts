@@ -86,6 +86,19 @@ export class ScopedBlobStore {
     return bytes;
   }
 
+  /** Contract ScopedStore.verify — non-throwing integrity probe: true only
+   *  when the object exists AND rehashes exactly. Tampered/absent objects
+   *  answer false (never serve, never throw across this query boundary). */
+  verify(blob: Blob): boolean {
+    try {
+      this.read(blob);
+      return true;
+    } catch (e) {
+      if (e instanceof MotionError && (e.code === "HASH_MISMATCH" || e.code === "UNRESOLVED_REF")) return false;
+      throw e;
+    }
+  }
+
   has(hash: string): boolean {
     return existsSync(containedPath(this.dirFor(this.scope), hash));
   }

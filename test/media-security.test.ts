@@ -34,6 +34,16 @@ describe("M08-T01 scoped blob store", () => {
     fail(() => store.read(blob), "HASH_MISMATCH");
     writeFileSync(target, bytes); // restore
   });
+  it("contract ScopedStore.verify — boolean probe, never throws across the query", () => {
+    expect(store.verify(blob)).toBe(true); // intact object verifies
+    const absent = { hash: "0".repeat(64), bytes: "4", media_type: "application/octet-stream" };
+    expect(store.verify(absent)).toBe(false); // absent answers false, not a throw
+    const target = join(dir, "objects", "project", "warpgogol-ad", blob.hash);
+    writeFileSync(target, "tampered!");
+    expect(store.verify(blob)).toBe(false); // tampered answers false
+    writeFileSync(target, bytes); // restore
+    expect(store.verify(blob)).toBe(true);
+  });
   it("negative: path traversal and cross-scope denied", () => {
     fail(() => containedPath(dir, "../escape"), "INVALID_SCHEMA");
     fail(() => containedPath(dir, "/abs/path"), "INVALID_SCHEMA");
