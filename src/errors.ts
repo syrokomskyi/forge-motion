@@ -17,11 +17,13 @@ export type ErrorCode =
 export class MotionError extends Error {
   readonly code: ErrorCode;
   readonly retryable: boolean;
-  constructor(code: ErrorCode, message: string, opts?: { retryable?: boolean; cause?: unknown }) {
+  readonly details?: unknown;
+  constructor(code: ErrorCode, message: string, opts?: { retryable?: boolean; cause?: unknown; details?: unknown }) {
     super(message, opts?.cause !== undefined ? { cause: opts.cause } : undefined);
     this.name = "MotionError";
     this.code = code;
     this.retryable = opts?.retryable ?? false;
+    this.details = opts?.details;
   }
 }
 
