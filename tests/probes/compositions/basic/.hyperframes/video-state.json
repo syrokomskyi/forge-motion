@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "historyId": "b18581b1-ac73-4a54-afdc-a6f026b8e8c3",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "hyperframes.json": {
+      "hash": "53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50",
+      "content": "/home/syrokomskyi/.cache/hyperframes/history/b18581b1-ac73-4a54-afdc-a6f026b8e8c3/blobs/53/53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50"
+    },
+    "index.html": {
+      "hash": "bb26a8f483c4b8ed34f95e1a3fd8bd97e06440351dcb1c24c71d2abdbb1a1d15",
+      "content": "/home/syrokomskyi/.cache/hyperframes/history/b18581b1-ac73-4a54-afdc-a6f026b8e8c3/blobs/bb/bb26a8f483c4b8ed34f95e1a3fd8bd97e06440351dcb1c24c71d2abdbb1a1d15"
+    },
+    "meta.json": {
+      "hash": "df82bec716f3708e783043d3772dc9cb03e6524b26f93c44e00878c51da520b4",
+      "content": "/home/syrokomskyi/.cache/hyperframes/history/b18581b1-ac73-4a54-afdc-a6f026b8e8c3/blobs/df/df82bec716f3708e783043d3772dc9cb03e6524b26f93c44e00878c51da520b4"
+    },
+    "package.json": {
+      "hash": "1632bb7ed10baf96ab2e01e3dad961347c3558ff98b1ca3523bb236edfae9aba",
+      "content": "/home/syrokomskyi/.cache/hyperframes/history/b18581b1-ac73-4a54-afdc-a6f026b8e8c3/blobs/16/1632bb7ed10baf96ab2e01e3dad961347c3558ff98b1ca3523bb236edfae9aba"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "9adeedc5-d3be-46fe-b0af-e451ad254099",
+      "completedAt": 1796133606273,
+      "output": "/home/syrokomskyi/projects/warpgogol/forge@auto-session-261201-03-forge-motion-b0-remainder/packages/forge-motion/tests/probes/artifacts/hyperframes-b.mp4",
+      "status": "completed",
+      "revision": null
+    },
+    "retainedRevisions": []
+  },
+  "pendingArtifactCleanup": []
+}

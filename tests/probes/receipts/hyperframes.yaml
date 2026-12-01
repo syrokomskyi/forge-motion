@@ -1,0 +1,31 @@
+schema: forge-motion/engine-probe@1
+task: M02-T02
+engine: hyperframes
+probedAt: 2026-12-01T14:00:06.721Z
+status: pass
+binary: /home/syrokomskyi/projects/warpgogol/forge@auto-session-261201-03-forge-motion-b0-remainder/packages/forge-motion/node_modules/.bin/hyperframes
+version: 0.10.4
+command: hyperframes render <dir> -f 24 --end 1 -w 1 (twice, same composition)
+output:
+  pathA: artifacts/hyperframes-a.mp4
+  pathB: artifacts/hyperframes-b.mp4
+  sha256A: 3cfd8db7d10407eab3e7bf643647ade78ccb17b87bb9fd018d524a1cc2a65d41
+  sha256B: 3cfd8db7d10407eab3e7bf643647ade78ccb17b87bb9fd018d524a1cc2a65d41
+ffprobe:
+  programs: []
+  stream_groups: []
+  streams:
+    - codec_name: h264
+      width: 1920
+      height: 1080
+      pix_fmt: yuv420p
+      r_frame_rate: 24/1
+      nb_read_frames: "24"
+  format:
+    duration: "1.000000"
+expected_frames: 24
+decoded_frames: "24"
+deterministic_frames: true
+byte_identical: true
+limitation: framemd5-identical rerenders at this revision — GSAP seek
+  determinism verified for this composition

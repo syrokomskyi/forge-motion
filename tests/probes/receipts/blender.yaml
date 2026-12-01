@@ -1,0 +1,41 @@
+schema: forge-motion/engine-probe@1
+task: M02-T02
+engine: blender
+probedAt: 2026-12-01T13:58:44.329Z
+status: pass
+binary: /home/syrokomskyi/tools/blender-4.5.3-linux-x64/blender
+version: Blender 4.5.3 LTS
+command: blender --background --python (workbench engine, 12 PNG frames, 320x240@24)
+engine_render: BLENDER_WORKBENCH (CPU-safe; EEVEE/Cycles deferred to profile need)
+output:
+  path: artifacts/blender-frames.mp4
+  sha256: 3e8b5d9db2500f4a6906a94d7f9ddac76a75cc348f57add3929ef6e4bbd40fda
+  frameSha256:
+    - dbea366d4abacf5dc9c13855e3a3eb92a6bd4b905ca159c72f259e63f0ed39f8
+    - bf89f41ae1d674754c11ae808911a996800acdc4d1c0aa9cd3c0037dc6b49a69
+    - 0443691f5dea6a21c9e8489dfed9cceac94d25ad7c3c6a577c933e251d47adf7
+    - c880a288ba2eaa72be4df98629701ca4d849d11ed8f320a46f7b84b16a92f9a8
+    - 43bd4dd5df6143de6f514844bf656bdb57cf44e6581fab4a9e509c29dda4c396
+    - 68ce6964ede910ae7358b7fcb0ffcbc5082a342e7167a643db8351e495c80ee9
+    - 87e1d781dbaedb3a01c267ff3dc4704fb006a4ac6ce725c4012150d231b226ee
+    - 8a8c3c22ba6a5cf9b2072e37f20ea92129a1239356b3f481453d0e8a0cf44729
+    - 9a1741414ebead55deaa2aefb6ab5fb2eced261d0b84d2df16beff9e036fd0bb
+    - 2b2274f2b84bb828348673dd8d8ae405a86af44a777b03b75509198769534850
+    - fddbaf3cbfae89d27e61aa0e7af9f81df5cbe58d31da9e7c174295eaabde5b97
+    - 0bbbfcd6223ec700ac2354bd688d593a91382f993c13f60133a00e645cf03904
+ffprobe:
+  programs: []
+  stream_groups: []
+  streams:
+    - codec_name: h264
+      width: 320
+      height: 240
+      pix_fmt: yuv420p
+      r_frame_rate: 24/1
+      nb_read_frames: "12"
+  format:
+    duration: "0.500000"
+expected_frames: 12
+decoded_frames: "12"
+distinct_frames: 12
+limitation: workbench rasterizer only — no shading/lighting fidelity claim

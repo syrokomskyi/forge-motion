@@ -1,0 +1,26 @@
+schema: forge-motion/engine-probe@1
+task: M02-T02
+engine: ffmpeg
+probedAt: 2026-12-01T13:58:42.731Z
+status: pass
+binary: ffmpeg
+version: ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers
+command: ffmpeg lavfi testsrc(320x240@24,1s)+sine(440Hz) -c:v libx264 -c:a aac
+output:
+  path: artifacts/ffmpeg-synthetic.mp4
+  sha256: be3ebb8a3c7b3b8d95034fb7de8a00d53a10257a66d0909bec76b29227b11b72
+ffprobe:
+  programs: []
+  stream_groups: []
+  streams:
+    - codec_name: h264
+      width: 320
+      height: 240
+      pix_fmt: yuv420p
+      r_frame_rate: 24/1
+      nb_read_frames: "24"
+  format:
+    duration: "1.000000"
+expected_frames: 24
+decoded_frames: "24"
+limitation: synthetic lavfi source only — no real-material claim

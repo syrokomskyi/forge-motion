@@ -1,0 +1,85 @@
+schema: forge-motion/benchmark-protocol@1
+rfc: M03
+task: M03-T01
+status: frozen # preregistered 2026-12-01, before any trial — thresholds below are contractual once frozen
+revision: v1
+frozenBy: "operator-delegated program authority (RFC-0001 delegated scope B0→B2)"
+frozenAt: "2026-12-01"
+
+# ---------------------------------------------------------------------------
+# Arms — Run A (agent alone), B (credible existing skill/workflow), C (Forge Motion).
+# Baseline strength is never deliberately weakened; B is fixed at trial start
+# from the license inventory, not chosen to lose.
+# ---------------------------------------------------------------------------
+arms:
+  A:
+    label: agent-alone
+    description: "Same agent class, no Forge, no Motion — generic file/CLI access only."
+  B:
+    label: existing-workflow
+    candidate: "Vincentwei1021/video-shotcraft (Apache-2.0) — M03 baseline candidate per license inventory"
+    selection_rule: "Fixed at trial start to the strongest available credible workflow whose rights clear the license inventory; a substitute requires a frozen amendment, not an in-trial swap."
+  C:
+    label: forge-motion
+    description: "Forge Motion at the pinned package version; same engine access as B."
+
+# ---------------------------------------------------------------------------
+# Fixed trial frame — identical for all arms.
+# ---------------------------------------------------------------------------
+frame:
+  brief: "benchmarks/brief-warpgogol-ad.yaml (frozen alongside this protocol at trial start; SHA-256 recorded in each trial record as brief_hash)"
+  inputs_rule: "Rights-cleared inputs only; no private production media in benchmark trials. Every input SHA-256'd into input_hashes."
+  target_format: "1920x1080, 30 fps, delivery profile per brief"
+  unit: shot # primary unit for first-pass acceptance; the cut is the acceptance unit
+  caps:
+    wall_time_seconds: 14400 # 4 h per arm per task
+    provider_spend_minor: 0 # zero unless owner authorization exists; unknown cost halts the arm
+    token_cap: null # recorded per trial; subscription quota % is never reported as cash spend
+  hardware_record: "CPU model, cores, RAM, GPU presence, OS — recorded per trial"
+  cache_state: "cold|warm recorded per trial (template field)"
+
+order:
+  rule: "Arm order randomized per task; at least 2 tasks per arm where feasible; order recorded in the trial record. Counterbalancing across tasks reduces learning effects — never sequential A→B→C."
+  learning_control: "An unseen-brief knowledge-transfer task runs after prior tasks; leakage declared when inputs overlap."
+
+# ---------------------------------------------------------------------------
+# Metrics — measurement unit + definitions fixed before trials.
+# ---------------------------------------------------------------------------
+metrics:
+  operator_active_seconds: "Logged seconds of prompts, decisions, checks, manual fixes — including setup"
+  elapsed_seconds: "Wall time brief→accepted deliverable, including waiting and failed attempts"
+  setup_seconds: "Counted separately from active operator time"
+  first_pass_acceptance: "accepted first-review shots / reviewed shots"
+  revision_cost: "active + elapsed + spend + rerendered_ranges for the prescribed revision task"
+  context_reconstruction: "human interventions + measurable context prep in a fresh-agent handoff"
+  defect_escape: "seeded + newly found defects not detected before claimed acceptance"
+  known_cost_minor: "actual invoiced spend in minor units; unknown_cost_operations listed, never treated as zero"
+  creative_quality: "blind anchored rubric, dimensions below"
+  reproducibility_class: "R0–R4 per artifact (baseline-v1 definition)"
+
+rubric:
+  scale: "0–10 anchored; reviewers blinded to arm where feasible"
+  dimensions: [idea, composition, movement, narrative, sound, continuity, originality]
+  agreement: "inter-reviewer agreement + uncertainty reported; no single score overrides critical failures"
+
+# ---------------------------------------------------------------------------
+# Decision thresholds — fixed pre-trial (hypotheses stay hypotheses).
+# ---------------------------------------------------------------------------
+thresholds:
+  quality_noninferiority_margin: -0.5 # mean blind rubric delta vs arm B; C ≥ B − 0.5
+  hypothesis_targets_not_contract:
+    - "50% active-operator-time saved"
+    - "70% revision time saved"
+    - "80% context-preparation saved"
+    - "60% unnecessary rerenders avoided"
+  superiority_rule: "No superiority claim from a single task or demo; small pilot = feasibility only."
+  missing_threshold_rule: "A metric without a fixed threshold is reported, never inferred post-hoc."
+
+stop_conditions:
+  - "unknown or unbounded cost appears mid-trial — arm halted, reservation reconciled"
+  - "rights/provenance of an input becomes unclear — input replaced under frozen amendment"
+  - "arm exceeds wall_time_seconds — recorded as timeout result, not failure by fiat"
+  - "critical defect escapes into a claimed-accepted artifact — superiority evaluation stops, defect logged"
+  - "any external side effect not in the authorized scope — trial aborts per RUNBOOK escalation"
+
+amendment_rule: "This file is frozen; changes arrive only as a new revision file (leverage-protocol.vN+1.yaml) with a stated reason — never edits after observations are seen."
