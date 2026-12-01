@@ -12,8 +12,14 @@ export function fakeWorkspace(files: Record<string, string>): WorkspaceIOPort {
     writeFile: async (p, c) => void store.set(p, c),
     writeFileBytes: async (p, c) => void store.set(p, Buffer.from(c).toString("latin1")),
     exists: async (p) => store.has(p),
-    list: async (dir, pattern) =>
-      [...store.keys()].filter((k) => k.startsWith(dir) && (!pattern || k.includes(pattern))),
+    // mirrors the real workspace port: readdir semantics — bare entry names,
+    // pattern argument accepted by the type but not applied server-side.
+    list: async (dir) =>
+      [...new Set(
+        [...store.keys()]
+          .filter((k) => k.startsWith(dir))
+          .map((k) => k.slice(dir.length).replace(/^\//, "").split("/")[0]!),
+      )],
     readlink: async () => {
       throw new Error("readlink unsupported in fake workspace");
     },

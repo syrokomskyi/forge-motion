@@ -23,6 +23,19 @@ ports:
   authority: {status: gap-motion}
 `;
 
+
+const CHECKPOINT = `
+schema: forge-motion/session@1
+status: awaiting-owner-gate
+verified_tasks:
+  - M00-T01  # comment form
+  - M00-T02
+blocked_tasks:
+  - M15-T04  # OWNER GATE comment should be stripped
+  - M23-T04
+next_safe_action: "test action"
+`;
+
 describe("motion.status", () => {
   it("passes with spec + binding present and reports the native map", async () => {
     const ctx = fakeCtx({
@@ -37,6 +50,35 @@ describe("motion.status", () => {
     expect(data.spec.status).toBe("accepted");
     expect(data.nativeIdMap).toEqual({ M00: "RFC-0001", M01: "RFC-0002" });
     expect(data.binding.ports.authority).toBe("gap-motion");
+  });
+
+  it("surfaces checkpoint verification truth + blocked gate for resuming agents", async () => {
+    const ctx = fakeCtx({
+      workspace: fakeWorkspace({
+        "docs/specs/forge-motion/forge-spec.yaml": SPEC,
+        "docs/audits/forge-motion-core-binding.yaml": BINDING,
+        "docs/sessions/forge-motion-2026-12-01-b0.checkpoint.yaml": CHECKPOINT,
+      }),
+    });
+    const res = await command.run(ctx, {});
+    expect(res.status).toBe("pass");
+    const data = res.data as { checkpoint: { status: string; verified: number; blocked: string[]; nextSafeAction: string } };
+    expect(data.checkpoint.status).toBe("awaiting-owner-gate");
+    expect(data.checkpoint.verified).toBe(2);
+    expect(data.checkpoint.blocked).toEqual(["M15-T04", "M23-T04"]); // comments stripped
+    expect(res.message).toContain("2 blocked");
+  });
+
+  it("degrades cleanly when no checkpoint exists", async () => {
+    const ctx = fakeCtx({
+      workspace: fakeWorkspace({
+        "docs/specs/forge-motion/forge-spec.yaml": SPEC,
+        "docs/audits/forge-motion-core-binding.yaml": BINDING,
+      }),
+    });
+    const res = await command.run(ctx, {});
+    expect(res.status).toBe("pass");
+    expect((res.data as { checkpoint: unknown }).checkpoint).toBeNull();
   });
 
   it("fails closed when the spec record is absent", async () => {

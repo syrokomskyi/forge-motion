@@ -10,6 +10,7 @@ import { parse as parseYaml } from "yaml";
 
 const SPEC_PATH = "docs/specs/forge-motion/forge-spec.yaml";
 const BINDING_PATH = "docs/audits/forge-motion-core-binding.yaml";
+const SESSIONS_DIR = "docs/sessions/";
 
 interface SpecProjection {
   id?: string;
@@ -25,6 +26,13 @@ interface CoreBinding {
   ports?: Record<string, { status?: string }>;
 }
 
+interface SessionCheckpoint {
+  status?: string;
+  verified_tasks?: unknown[];
+  blocked_tasks?: unknown[];
+  next_safe_action?: string;
+}
+
 async function readYamlAt<T>(ctx: PluginContext, path: string): Promise<T | null> {
   if (!(await ctx.workspace.exists(path))) return null;
   try {
@@ -38,7 +46,7 @@ const command: CommandModule = {
   id: "motion.status",
   scope: "workspace",
   description: "Report Forge Motion program state — spec status, native RFC map, core-binding ports",
-  reads: [`${SPEC_PATH}`, `${BINDING_PATH}`],
+  reads: [`${SPEC_PATH}`, `${BINDING_PATH}`, `${SESSIONS_DIR}`],
   mutatesState: false,
   coverage: "operator",
   async run(ctx): Promise<CommandResult> {
@@ -58,9 +66,37 @@ const command: CommandModule = {
       Object.entries(binding?.ports ?? {}).map(([k, v]) => [k, v?.status ?? "unverified"]),
     );
 
+    // Session checkpoints carry task-level verification truth (I11 — a fresh
+    // agent resumes from the repository, so the gate state must surface here).
+    // Newest checkpoint wins; names are date-slugged so lexicographic sort orders them.
+    let checkpoint: { file: string; status: string | null; verified: number; blocked: string[]; nextSafeAction: string | null } | null = null;
+    try {
+      // real workspace list() is readdir semantics: bare names, pattern ignored —
+      // filter client-side and rejoin the directory prefix for reads.
+      const names = await ctx.workspace.list(SESSIONS_DIR);
+      const candidates = names
+        .map((n) => n.split("/").pop() ?? n)
+        .filter((n) => n.startsWith("forge-motion") && n.endsWith(".checkpoint.yaml"))
+        .sort();
+      const newest = candidates[candidates.length - 1];
+      if (newest) {
+        const parsed = (await readYamlAt<SessionCheckpoint>(ctx, `${SESSIONS_DIR}${newest}`)) ?? {};
+        const blockedRaw = Array.isArray(parsed.blocked_tasks) ? parsed.blocked_tasks : [];
+        checkpoint = {
+          file: newest,
+          status: parsed.status ?? null,
+          verified: Array.isArray(parsed.verified_tasks) ? parsed.verified_tasks.length : 0,
+          blocked: blockedRaw.map((t) => String(t).split(/\s+#/)[0]!.trim()),
+          nextSafeAction: parsed.next_safe_action ?? null,
+        };
+      }
+    } catch {
+      checkpoint = null; // absent sessions dir degrades, never breaks the report
+    }
+
     return {
       status: "pass",
-      message: `forge-motion ${spec.version ?? "?"} — spec ${spec.status ?? "unknown"}, ${materialized.length}/${nodes.length} nodes materialized`,
+      message: `forge-motion ${spec.version ?? "?"} — spec ${spec.status ?? "unknown"}, ${materialized.length}/${nodes.length} nodes materialized${checkpoint ? `, ${checkpoint.verified} tasks verified, ${checkpoint.blocked.length} blocked (${checkpoint.status ?? "?"})` : ""}`,
       data: {
         spec: {
           id: spec.id ?? null,
@@ -75,6 +111,7 @@ const command: CommandModule = {
           forgeCommit: binding?.forge_commit ?? null,
           ports,
         },
+        checkpoint,
       },
     };
   },
