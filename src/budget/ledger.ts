@@ -70,6 +70,12 @@ export class BudgetLedger {
     return this.doc.frozen;
   }
 
+  /** Non-terminal entries — RESERVED/DISPATCHING/SUBMITTED/UNKNOWN — that
+   *  must reconcile before a release gate can pass. */
+  pendingEntries(): LedgerEntry[] {
+    return this.doc.entries.filter((e) => e.state !== "COMMITTED" && e.state !== "RELEASED" && e.state !== "CANCELLED");
+  }
+
   totals(): { cap: bigint; committed: bigint; reserved: bigint } {
     let committed = 0n;
     let reserved = 0n;
