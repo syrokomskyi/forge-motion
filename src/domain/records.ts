@@ -157,3 +157,12 @@ export function assertValidRecord(value: unknown, schema: Record<string, unknown
   if (findings.length)
     throw new MotionError("INVALID_SCHEMA", `record fails schema: ${findings[0].path} ${findings[0].message}`, { details: { findings } });
 }
+
+/** Contract Command union — the governed mutation vocabulary (interfaces.ts).
+ *  expectedHead is compared inside the native integration lock. */
+export type Command =
+  | { kind: "review"; expectedHead: Hash; review: Review }
+  | { kind: "request-change"; expectedHead: Hash; change: Change }
+  | { kind: "cancel-job"; expectedHead: Hash; job: Id }
+  | { kind: "assign"; expectedHead: Hash; assignment: Assignment }
+  | { kind: "release"; expectedHead: Hash; release: Release };

@@ -7,7 +7,11 @@
  */
 import { MotionError } from "../errors.js";
 import { staleSet, type NodeDeps } from "../production/graph.js";
-import type { Change, Hash, Id, Ref, Scope } from "../domain/records.js";
+import type { Assignment, Change, Hash, Id, Ref, Release, Review, Scope } from "../domain/records.js";
+
+/** Decision records the integration boundary can append — a Change, a
+ *  bound Review, an Assignment or a Release. */
+export type Decision = Change | Review | Assignment | Release;
 
 const refEq = (a: Ref, b: Ref): boolean => a.id === b.id && a.revision === b.revision;
 
@@ -79,7 +83,7 @@ export interface IntegrationPort {
   /** Runs fn under the native integration lock (Core transaction). */
   underLock<T>(fn: () => T): T;
   read(): HeadView;
-  appendDecision(change: Change): Hash; // returns new head
+  appendDecision(decision: Decision): Hash; // returns new head
 }
 
 /** M13-T02 — integration guard. Expected read revisions and write base are
