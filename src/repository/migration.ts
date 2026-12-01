@@ -3,8 +3,8 @@
  * it never redefines forge.yaml (native config stays authoritative).
  */
 import { MotionError } from "../errors.js";
-import type { RecordKind, Ref } from "../domain/records.js";
-import { isId } from "../domain/records.js";
+import type { Ref } from "./scalars.js";
+import { isId } from "./scalars.js";
 import { revisionOf } from "./hash.js";
 
 export interface MotionManifest {

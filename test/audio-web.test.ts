@@ -5,7 +5,7 @@
  */
 import { describe, expect, it, beforeAll } from "vitest";
 import { createRequire } from "node:module";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir, homedir } from "node:os";
 import { join } from "node:path";
 import { probeAudioStack, transcribe, beatMap, applyCorrection, audioPython } from "../src/audio/intelligence.js";
@@ -109,7 +109,22 @@ describe("M23-T03 web runtime profile", () => {
   };
   const gsapSource = readFileSync(require.resolve("gsap/dist/gsap.min.js"), "utf8");
   const artifact = buildWebArtifact(spec, { gsapSource });
-  const CHROME = join(homedir(), ".cache/ms-playwright/chromium-1243/chrome-linux64/chrome");
+  // Resolve the newest cached chromium revision — cache contents drift with
+  // whichever playwright-core version populated them; any real chromium binary
+  // satisfies the emulation check. Missing cache fails loudly (never skipped).
+  const pwCache = join(homedir(), ".cache/ms-playwright");
+  const CHROME = (() => {
+    const revs = readdirSync(pwCache)
+      .filter((d) => d.startsWith("chromium-"))
+      .sort((a, b) => Number(b.split("-")[1]) - Number(a.split("-")[1]));
+    for (const rev of revs) {
+      for (const sub of ["chrome-linux64/chrome", "chrome-linux/chrome"]) {
+        const candidate = join(pwCache, rev, sub);
+        if (existsSync(candidate)) return candidate;
+      }
+    }
+    throw new Error(`no chromium binary under ${pwCache} — install via playwright-core cli`);
+  })();
 
   it("builds a self-contained artifact with the declared web capability", () => {
     expect(artifact.profile.capability).toBe(WEB_CAPABILITY);

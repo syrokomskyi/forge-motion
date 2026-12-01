@@ -3,7 +3,7 @@
  * half-up (ties toward +∞), frame_at floor/ceil mapping on rational seconds.
  */
 import { MotionError } from "../errors.js";
-import type { Rate } from "../domain/records.js";
+import type { Rate } from "../repository/scalars.js";
 
 const UINT_RE = /^(0|[1-9][0-9]*)$/;
 

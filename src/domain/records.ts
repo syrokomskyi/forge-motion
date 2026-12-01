@@ -3,15 +3,12 @@
  * Validation is fail-closed: unknown schema tag or shape => INVALID_SCHEMA.
  */
 import { MotionError } from "../errors.js";
+import { isHash as isHashScalar, isId as isIdScalar, isUInt as isUIntScalar } from "../repository/scalars.js";
 
-export type Id = string;
-export type Hash = string;
-export type UInt = string;
-export type Positive = string;
-export type Path = string;
-export type Ref = { id: Id; revision: Hash };
+export type { Hash, Id, Path, Positive, Rate, Ref, UInt } from "../repository/scalars.js";
+import type { Hash, Id, Path, Positive, Rate, Ref, UInt } from "../repository/scalars.js";
+
 export type Scope = { kind: "public" | "client" | "project"; id: Id };
-export type Rate = { num: Positive; den: Positive };
 export type Range = { start: UInt; end: UInt };
 export type Profile = {
   width: number;
@@ -84,13 +81,9 @@ export const SCHEMA_TAGS = [
 export type SchemaTag = (typeof SCHEMA_TAGS)[number];
 export const kindOf = (tag: SchemaTag): string => tag.slice("forge-motion/".length, -2);
 
-const ID_RE = /^[a-z][a-z0-9-]{0,63}$/;
-const HASH_RE = /^[0-9a-f]{64}$/;
-const UINT_RE = /^(0|[1-9][0-9]*)$/;
-
-export const isId = (v: unknown): v is Id => typeof v === "string" && ID_RE.test(v);
-export const isHash = (v: unknown): v is Hash => typeof v === "string" && HASH_RE.test(v);
-export const isUInt = (v: unknown): v is UInt => typeof v === "string" && UINT_RE.test(v);
+export const isId = isIdScalar;
+export const isHash = isHashScalar;
+export const isUInt = isUIntScalar;
 export const isRef = (v: unknown): v is Ref =>
   typeof v === "object" && v !== null && Object.keys(v).length === 2 &&
   isId((v as Ref).id) && isHash((v as Ref).revision);
