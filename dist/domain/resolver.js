@@ -1,0 +1,118 @@
+/** M04-T01..T03 — typed record resolver + production validation.
+ * A Ref is {id, revision=SHA-256 of normalized record bytes}: exact pinning,
+ * never "latest". Wrong digest rejects even when the ID exists.
+ */
+import { MotionError } from "../errors.js";
+import { kindOf } from "./records.js";
+export const memoryStore = (records, revisionOf) => {
+    const map = new Map();
+    for (const record of records)
+        map.set(record.id, { record, revision: revisionOf(record) });
+    return { get: (id) => map.get(id), all: () => map.values() };
+};
+export const schemaTagOf = (record) => record.schema;
+export const kindMatches = (record, kind) => kindOf(schemaTagOf(record)) === kind;
+/** Exact ID+digest resolution. Denies when the ID is absent, the stored
+ *  revision differs, or the record is a different kind than required. */
+export function resolveRef(ref, store, opts = {}) {
+    const stored = store.get(ref.id);
+    if (!stored)
+        throw new MotionError("UNRESOLVED_REF", `no record for id ${ref.id}`, { details: { ref } });
+    if (stored.revision !== ref.revision)
+        throw new MotionError("STALE_BASE", `revision mismatch for ${ref.id}: ref pins ${ref.revision}, store has ${stored.revision}`, { details: { ref } });
+    if (opts.kind && !kindMatches(stored.record, opts.kind))
+        throw new MotionError("INVALID_SCHEMA", `record ${ref.id} is ${stored.record.schema}, required kind ${opts.kind}`, { details: { ref } });
+    if (opts.scope && !scopeAllows(stored.record.scope, opts.scope, opts.publicGranted))
+        throw new MotionError("DENIED", `record ${ref.id} scope ${stored.record.scope.kind} not reachable from ${opts.scope.kind}:${opts.scope.id}`, { details: { ref } });
+    return stored;
+}
+/** Scope reachability (oracle semantics): same scope, or a public record
+ *  under an explicit public grant — never cross-tenant, never implicit. */
+export function scopeAllows(recordScope, from, publicGranted = false) {
+    if (recordScope.kind === "public")
+        return publicGranted;
+    return recordScope.kind === from.kind && recordScope.id === from.id;
+}
+/** All reject-Review revisions by subject hash (take rejections keep the take
+ *  in history but bar its selection in a new accepted cut). */
+export function rejectedSubjects(store) {
+    const out = new Set();
+    for (const { record } of store.all())
+        if (kindMatches(record, "review") && record.decision === "reject")
+            out.add(record.subject);
+    return out;
+}
+/** M04-T02 — a take selected by a cut must resolve and must not be rejected. */
+export function validateTakeSelection(clip, cutScope, store) {
+    const findings = [];
+    try {
+        const { record } = resolveRef(clip.take, store, { kind: "take", scope: cutScope });
+        const take = record;
+        if (rejectedSubjects(store).has(take.source_hash))
+            findings.push({ code: "DENIED", path: "take", message: `take ${take.id} carries a reject review on its source hash` });
+        if (rejectedSubjects(store).has(take.artifact.hash))
+            findings.push({ code: "DENIED", path: "take", message: `take ${take.id} artifact hash is reject-reviewed` });
+    }
+    catch (e) {
+        findings.push({ code: e instanceof MotionError ? e.code : "INVALID_SCHEMA", path: "take", message: e instanceof Error ? e.message : String(e) });
+    }
+    return findings;
+}
+/** M04-T02 — reorder a production's shot list by a new label ordering.
+ *  Logical Refs (id+revision) are untouched; only array position changes. */
+export function reorderShots(production, newLabelOrder, store) {
+    const labeled = production.shots.map((ref) => {
+        const shot = resolveRef(ref, store, { kind: "shot" }).record;
+        return { ref, label: shot.label };
+    });
+    const sorted = [...labeled].sort((a, b) => newLabelOrder.indexOf(a.label) - newLabelOrder.indexOf(b.label));
+    if (sorted.some((s) => newLabelOrder.indexOf(s.label) < 0))
+        throw new MotionError("INVALID_SCHEMA", "newLabelOrder misses a shot label");
+    return { ...production, shots: sorted.map((s) => s.ref) };
+}
+/** M04-T03 — full production validation: scope, kinds, uniqueness,
+ *  cross-record references and reachability. Reports all findings. */
+export function validateProduction(production, store) {
+    const findings = [];
+    const push = (f) => void findings.push(f);
+    const scope = production.scope;
+    const seen = new Set();
+    for (const { record } of store.all()) {
+        if (seen.has(record.id))
+            push({ code: "INVALID_SCHEMA", path: "id", message: `duplicate record id ${record.id}` });
+        seen.add(record.id);
+    }
+    const expect = (ref, kind, path) => {
+        try {
+            return resolveRef(ref, store, { kind, scope });
+        }
+        catch (e) {
+            push({ code: e instanceof MotionError ? e.code : "INVALID_SCHEMA", path, message: e instanceof Error ? e.message : String(e) });
+            return null;
+        }
+    };
+    expect(production.brief, "intent", "brief");
+    expect(production.cut, "cut", "cut");
+    expect(production.policy, "policy", "policy");
+    for (const [i, ref] of production.shots.entries()) {
+        const shot = expect(ref, "shot", `shots[${i}]`);
+        if (!shot)
+            continue;
+        const s = shot.record;
+        expect(s.intent, "intent", `shots[${i}].intent`);
+        for (const [j, assetRef] of s.assets.entries())
+            expect(assetRef, "asset", `shots[${i}].assets[${j}]`);
+    }
+    for (const [i, ref] of production.assets.entries())
+        expect(ref, "asset", `assets[${i}]`);
+    const cutStored = expect(production.cut, "cut", "cut");
+    if (cutStored) {
+        const cut = cutStored.record;
+        for (const [i, clip] of cut.video.entries())
+            for (const f of validateTakeSelection(clip, scope, store))
+                push({ ...f, path: `cut.video[${i}].${f.path}` });
+        for (const [i, audio] of cut.audio.entries())
+            expect(audio.asset, "asset", `cut.audio[${i}].asset`);
+    }
+    return findings;
+}

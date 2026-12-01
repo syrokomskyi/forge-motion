@@ -5,7 +5,9 @@ import { parse as parseYaml } from "yaml";
  * motion.status — read-only program state report. First real plugin command
  * (blueprint M01-T02 extension proof): surfaces the vendored spec status, the
  * local→native RFC map, and the audited core-binding port matrix. Writes
- * nothing; fails closed when the governed records are absent.
+ * nothing; fails closed when a present record is corrupt. A workspace with no
+ * vendored spec is a consumer project — the plugin reports active in consumer mode
+ * (absence is not corruption); only corrupt-but-present governed records fail.
  */
 
 const SPEC_PATH = "docs/specs/forge-motion/forge-spec.yaml";
@@ -42,6 +44,19 @@ async function readYamlAt<T>(ctx: PluginContext, path: string): Promise<T | null
   }
 }
 
+/** Raw read split: absent file vs present-but-unparseable — consumer mode vs fail-closed. */
+async function readYamlAtSplit<T>(
+  ctx: PluginContext,
+  path: string,
+): Promise<{ kind: "absent" } | { kind: "corrupt" } | { kind: "ok"; value: T }> {
+  if (!(await ctx.workspace.exists(path))) return { kind: "absent" };
+  try {
+    return { kind: "ok", value: parseYaml(await ctx.workspace.readFile(path)) as T };
+  } catch {
+    return { kind: "corrupt" };
+  }
+}
+
 const command: CommandModule = {
   id: "motion.status",
   scope: "workspace",
@@ -50,13 +65,31 @@ const command: CommandModule = {
   mutatesState: false,
   coverage: "operator",
   async run(ctx): Promise<CommandResult> {
-    const spec = await readYamlAt<SpecProjection>(ctx, SPEC_PATH);
-    if (!spec) {
+    const specRead = await readYamlAtSplit<SpecProjection>(ctx, SPEC_PATH);
+    if (specRead.kind === "corrupt") {
       return {
         status: "fail",
-        message: `motion.status: spec record absent or unparseable at ${SPEC_PATH}`,
+        message: `motion.status: spec record present but unparseable at ${SPEC_PATH}`,
       };
     }
+    if (specRead.kind === "absent") {
+      // Consumer mode: the vendored program spec exists only in the authoring
+      // repository. Its absence here means this workspace consumes the plugin —
+      // report active rather than failing the operator's activation check.
+      return {
+        status: "pass",
+        message: "forge-motion plugin active — no forge-motion program state in this workspace (consumer mode)",
+        data: {
+          consumerMode: true,
+          spec: null,
+          nativeIdMap: {},
+          waves: [],
+          binding: { status: "absent", forgeCommit: null, ports: {} },
+          checkpoint: null,
+        },
+      };
+    }
+    const spec = specRead.value;
     const nodes = spec.rfcs ?? [];
     const materialized = nodes.filter((n) => typeof n.materializedAs === "string" && n.materializedAs.length > 0);
     const map = Object.fromEntries(materialized.map((n) => [n.id, n.materializedAs]));

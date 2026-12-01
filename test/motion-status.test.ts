@@ -81,8 +81,17 @@ describe("motion.status", () => {
     expect((res.data as { checkpoint: unknown }).checkpoint).toBeNull();
   });
 
-  it("fails closed when the spec record is absent", async () => {
+  it("reports consumer mode when the spec record is absent", async () => {
     const ctx = fakeCtx({ workspace: fakeWorkspace({}) });
+    const res = await command.run(ctx, {});
+    expect(res.status).toBe("pass");
+    expect((res.data as { consumerMode: boolean }).consumerMode).toBe(true);
+  });
+
+  it("fails closed when a present spec record is corrupt", async () => {
+    const ctx = fakeCtx({
+      workspace: fakeWorkspace({ "docs/specs/forge-motion/forge-spec.yaml": "\tnot: [valid" }),
+    });
     const res = await command.run(ctx, {});
     expect(res.status).toBe("fail");
   });
