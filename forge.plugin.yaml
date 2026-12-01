@@ -1,0 +1,30 @@
+schema: forge:plugin-manifest/v1
+id: forge-motion
+version: 0.1.0
+# Tested against @warpgogol/forge 10.13.3 (RFC-1648 plugin SDK).
+forgeRange: ">=10.13.0"
+capabilities:
+  # Writes Motion domain records, YAML/frontmatter documents and the scoped
+  # immutable media store inside the workspace (D07).
+  filesystem: readwrite
+  # Provider calls happen only through the M15 budget/transfer governance path
+  # (reserve→dispatch→reconcile); the manifest grant is necessary, never sufficient.
+  network: true
+  # Engine adapters spawn pinned binaries only (D19 stack); argv is allowlisted
+  # per adapter, never a shell (M09).
+  processSpawn:
+    - ffmpeg
+    - ffprobe
+    - blender
+    - hyperframes
+  # Integration goes exclusively through forge flow.* — the plugin never mutates git.
+  gitMutation: false
+  envKeys: []
+  # Read the forge journal for evidence/session binding (M21).
+  forgeState: read
+  # Read primary-checkout state from worktree contexts (release/evidence reads).
+  primaryState: read
+  cacheClone: none
+registers:
+  commands:
+    - dist/commands/motion-status.js

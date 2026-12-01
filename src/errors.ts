@@ -1,0 +1,34 @@
+/** Typed Motion error vocabulary (blueprint contracts/interfaces.ts ErrorCode). */
+export type ErrorCode =
+  | "INVALID_SCHEMA"
+  | "UNRESOLVED_REF"
+  | "STALE_BASE"
+  | "DENIED"
+  | "MISSING_CAPABILITY"
+  | "UNSUPPORTED_PROFILE"
+  | "RIGHTS_UNKNOWN"
+  | "BUDGET_EXCEEDED"
+  | "EXTERNAL_UNKNOWN"
+  | "CORE_GAP"
+  | "GATE_FAILED"
+  | "CONFLICT"
+  | "IO_ERROR";
+
+export class MotionError extends Error {
+  readonly code: ErrorCode;
+  readonly retryable: boolean;
+  constructor(code: ErrorCode, message: string, opts?: { retryable?: boolean; cause?: unknown }) {
+    super(message, opts?.cause !== undefined ? { cause: opts.cause } : undefined);
+    this.name = "MotionError";
+    this.code = code;
+    this.retryable = opts?.retryable ?? false;
+  }
+}
+
+export type Result<T> = { ok: true; value: T } | { ok: false; error: MotionError };
+
+export const ok = <T>(value: T): Result<T> => ({ ok: true, value });
+export const err = <T>(code: ErrorCode, message: string, opts?: { retryable?: boolean }): Result<T> => ({
+  ok: false,
+  error: new MotionError(code, message, opts),
+});
