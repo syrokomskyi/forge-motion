@@ -21,7 +21,6 @@ export function parseYaml(text: string): unknown {
       schema: "core",
       strict: true,
       uniqueKeys: true,
-      maxAliasCount: 0,
       logLevel: "error",
     });
   } catch (e) {
