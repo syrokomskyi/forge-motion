@@ -82,7 +82,9 @@ export class DurableJobBook {
       if (rec.lease && rec.lease.expires_at_ms > nowMs)
         throw new MotionError("DENIED", `job ${id} leased to ${rec.lease.owner} until ${rec.lease.expires_at_ms}`);
       // expired lease — reclaim into queued first
-      this.apply(rec, "queued", nowMs);
+      rec.transitions.push({ from: rec.state, to: "queued", at_ms: nowMs });
+      rec.state = "queued";
+      rec.lease = null;
     }
     this.transition(rec, "leased", nowMs);
     rec.attempt += 1;

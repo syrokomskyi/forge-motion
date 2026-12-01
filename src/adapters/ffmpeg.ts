@@ -15,7 +15,7 @@ import { profileEqual, type Capability } from "./registry.js";
 import type { MotionAdapter, AdapterProbe } from "./executor.js";
 import type { AdapterResult, RenderRequest } from "../domain/records.js";
 
-const PILOT: import("../domain/records.js").Profile = {
+export const PILOT: import("../domain/records.js").Profile = {
   width: 1920,
   height: 1080,
   rate: { num: "30", den: "1" },
@@ -25,7 +25,8 @@ const PILOT: import("../domain/records.js").Profile = {
   alpha: "opaque",
   pixel_aspect: { num: "1", den: "1" },
 };
-const DRAFT: import("../domain/records.js").Profile = { ...PILOT, width: 640, height: 360 };
+export const DRAFT: import("../domain/records.js").Profile = { ...PILOT, width: 640, height: 360 };
+export const PILOT_PROFILES = [PILOT, DRAFT];
 
 export class FfmpegAdapter implements MotionAdapter {
   readonly id = "ffmpeg";
