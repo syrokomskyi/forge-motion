@@ -31,14 +31,14 @@
   "files": [
     "dist",
     "forge.plugin.yaml",
-    "skills",
     "README.md"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "lint": "echo lint-pending",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "prepack": "pnpm run build"
   },
   "publishConfig": {
     "access": "public"
@@ -54,7 +54,7 @@
   },
   "license": "Apache-2.0",
   "peerDependencies": {
-    "@warpgogol/forge": "^10.1.0"
+    "@warpgogol/forge": "^10.13.0"
   },
   "dependencies": {
     "yaml": "^2.9.1"
