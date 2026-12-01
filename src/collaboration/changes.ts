@@ -28,6 +28,10 @@ export function planChange(input: {
   current: ReadonlyArray<Ref>; // current refs for all graph nodes
   protectedRefs?: ReadonlyArray<Ref>;
   intent: string;
+  /** when true, protected refs may land in the write set — authorization is
+   *  then the caller's gate (approve grant), recorded on change.protected.
+   *  default false: planning a protected write is refused outright. */
+  allowProtected?: boolean;
 }): ChangePlan {
   const targetIds = [...new Set(input.targets.map((t) => t.id))];
   const affected = staleSet(input.graph, targetIds); // changed + transitive dependents
@@ -37,9 +41,10 @@ export function planChange(input: {
     if (!r) throw new MotionError("UNRESOLVED_REF", `affected node ${id} has no current ref`);
     return r;
   });
-  for (const p of input.protectedRefs ?? [])
-    if (writes.some((w) => w.id === p.id))
-      throw new MotionError("DENIED", `change touches protected ref ${p.id} — authorization required first`);
+  if (!input.allowProtected)
+    for (const p of input.protectedRefs ?? [])
+      if (writes.some((w) => w.id === p.id))
+        throw new MotionError("DENIED", `change touches protected ref ${p.id} — authorization required first`);
   // reads = targets + every direct dependency of an affected node outside the write set
   const reads = new Map<Id, Ref>();
   for (const t of input.targets) reads.set(t.id, t);

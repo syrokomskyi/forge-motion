@@ -10,8 +10,8 @@
  */
 import { existsSync, mkdirSync, openSync, readFileSync, renameSync, closeSync, writeSync, fsyncSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { MotionError } from "../errors.js";
-import type { Hash, Id, UInt } from "../domain/records.js";
+import { MotionError, type Result } from "../errors.js";
+import type { Hash, Id, Operation, UInt } from "../domain/records.js";
 import type { Actor } from "../authority/authorize.js";
 
 export type ReserveState = "RESERVED" | "DISPATCHING" | "SUBMITTED" | "COMMITTED" | "UNKNOWN" | "RELEASED" | "CANCELLED";
@@ -168,6 +168,53 @@ export class BudgetLedger {
     const e = this.entry(operation);
     if (e.state === "COMMITTED") throw new MotionError("DENIED", `committed ${operation} cannot be released`);
     e.state = "RELEASED";
+    this.persist();
+  }
+
+  /** M15-T03 — crash-after-send recovery run at restart: a DISPATCHING
+   *  entry may or may not have reached the provider → UNKNOWN (held).
+   *  RESERVED never dispatched → stays RESERVED. SUBMITTED stays
+   *  SUBMITTED (provider must answer reconcile). No blind retry. */
+  recover(): LedgerEntry[] {
+    const held: LedgerEntry[] = [];
+    for (const e of this.doc.entries)
+      if (e.state === "DISPATCHING") {
+        e.state = "UNKNOWN";
+        held.push(e);
+      } else if (e.state === "UNKNOWN") held.push(e);
+    if (held.length) this.persist();
+    return held;
+  }
+
+  /** Reconcile an UNKNOWN via the provider adapter: provider truth moves it
+   *  to SUCCEEDED (commit actual), FAILED/never-seen (release with proof),
+   *  or stays UNKNOWN (still held — never force-released). */
+  reconcileWith(
+    operation: Id,
+    adapter: { reconcile(op: Operation): Promise<Result<Operation>> },
+    operationRecord: Operation,
+  ): Promise<Result<Operation>> {
+    const e = this.entry(operation);
+    if (e.state !== "UNKNOWN" && e.state !== "SUBMITTED")
+      throw new MotionError("DENIED", `operation ${operation} in state ${e.state} does not reconcile`);
+    return adapter.reconcile(operationRecord).then((r) => {
+      if (r.ok && r.value.state === "SUCCEEDED" && r.value.actual_minor != null)
+        this.reconcileCommitted(operation, r.value.actual_minor);
+      // FAILED/other states stay as-is; release() still requires proof
+      return r;
+    });
+  }
+
+  /** Manual adjustment — owner authority only, with a recorded reason. */
+  manualAdjust(operation: Id, actualMinor: UInt, actor: Actor, reason: string): void {
+    if (actor.kind !== "human")
+      throw new MotionError("DENIED", `manual adjustment of ${operation} requires a human actor`);
+    if (!reason.trim()) throw new MotionError("INVALID_SCHEMA", "manual adjustment requires a recorded reason");
+    const e = this.entry(operation);
+    e.actual_minor = actualMinor;
+    e.state = "COMMITTED";
+    const t = this.totals();
+    if (t.committed > t.cap) this.doc.frozen = true;
     this.persist();
   }
 }

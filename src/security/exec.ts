@@ -9,6 +9,10 @@ export type ApprovedBinary = {
   binary: string; // absolute path or PATH name on the allowlist
   argvPrefix?: readonly string[]; // when set, argv must start with this prefix
   env?: readonly string[]; // env keys permitted to pass through
+  /** flags whose next argv value is opaque data (e.g. -filter_complex) —
+   *  exempt from the metachar check, never from the NUL check. execFile
+   *  spawns no shell, so these bytes cannot re-enter interpretation. */
+  dataArgs?: readonly string[];
 };
 
 export type ExecResult = { code: number; stdout: string; stderr: string; durationMs: number };
@@ -18,9 +22,18 @@ const SECRET_RE = /key|secret|token|pass|cred|auth/i;
 /** argv safety: no control operators, no absolute private paths outside the
  *  declared work dir, no `-c`/`-e` eval-style flags unless the allowlist
  *  template explicitly contains them. */
-export function checkArgv(argv: readonly string[], opts: { workDir?: string } = {}): void {
+export function checkArgv(argv: readonly string[], opts: { workDir?: string; dataArgs?: readonly string[] } = {}): void {
+  let dataNext = false;
   for (const arg of argv) {
     if (arg.includes("\0")) throw new MotionError("DENIED", "NUL byte in argv");
+    if (dataNext) {
+      dataNext = false;
+      continue; // opaque data payload for the preceding flag
+    }
+    if (opts.dataArgs?.includes(arg)) {
+      dataNext = true;
+      continue;
+    }
     if (/[;&|`$()<>]/.test(arg)) throw new MotionError("DENIED", `shell metacharacter in argv: ${JSON.stringify(arg)}`);
     if (arg.startsWith("/") && opts.workDir && !arg.startsWith(opts.workDir))
       throw new MotionError("DENIED", `absolute path outside work dir: ${arg}`);
@@ -50,7 +63,7 @@ export function runApproved(
     if (argv.length < p.length || !p.every((v, i) => argv[i] === v))
       throw new MotionError("DENIED", `argv does not match the approved prefix ${p.join(" ")}`);
   }
-  checkArgv(argv, opts);
+  checkArgv(argv, { ...opts, dataArgs: approved.dataArgs });
   const env = buildEnv(approved.env ?? [], opts.extraEnv);
   const started = Date.now();
   return new Promise<ExecResult>((resolve, reject) => {
