@@ -1,3 +1,15 @@
+/*
+<MODULE_CONTRACT>
+<purpose>M18-T02 — scoped search. Rebuildable SQLite FTS5 index over authorized text only. Permission filter runs BEFORE ranking: a query first restricts to entries the caller's scope may see, then FTS ranks</purpose>
+<non-goals>
+  <item>Do not broaden this module's scope beyond its exports — sibling responsibilities live in their own modules of the same package.</item>
+</non-goals>
+</MODULE_CONTRACT>
+<CHANGE_SUMMARY>
+  <item>Compass hygiene remediation — no product-local RFC governs this change; the work is central WP-1 validation substance clearance under the business control plane.</item>
+</CHANGE_SUMMARY>
+*/
+
 /** M18-T02 — scoped search.
  * Rebuildable SQLite FTS5 index over authorized text only. Permission
  * filter runs BEFORE ranking: a query first restricts to entries the

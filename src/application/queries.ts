@@ -1,3 +1,15 @@
+/*
+<MODULE_CONTRACT>
+<purpose>M22-T01 — canonical queries. CLI and browser both read this — the accepted head, active jobs and accepted refs at read time, never a cached or optimistic</purpose>
+<non-goals>
+  <item>Do not broaden this module's scope beyond its exports — sibling responsibilities live in their own modules of the same package.</item>
+</non-goals>
+</MODULE_CONTRACT>
+<CHANGE_SUMMARY>
+  <item>Compass hygiene remediation — no product-local RFC governs this change; the work is central WP-1 validation substance clearance under the business control plane.</item>
+</CHANGE_SUMMARY>
+*/
+
 /** M22-T01 — canonical queries.
  * CLI and browser both read this — the accepted head, active jobs and
  * accepted refs at read time, never a cached or optimistic view. */

@@ -1,3 +1,15 @@
+/*
+<MODULE_CONTRACT>
+<purpose>M10-T01 — production graph compiler within the forge-motion package of the forge monorepo.</purpose>
+<non-goals>
+  <item>Do not broaden this module's scope beyond its exports — sibling responsibilities live in their own modules of the same package.</item>
+</non-goals>
+</MODULE_CONTRACT>
+<CHANGE_SUMMARY>
+  <item>Compass hygiene remediation — no product-local RFC governs this change; the work is central WP-1 validation substance clearance under the business control plane.</item>
+</CHANGE_SUMMARY>
+*/
+
 /** M10-T01 — production graph compiler.
  * Deterministic topological order over versioned job nodes: Kahn's algorithm
  * with a min-heap ready queue (smallest ID first — matches the reference

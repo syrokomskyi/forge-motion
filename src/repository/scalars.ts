@@ -1,3 +1,15 @@
+/*
+<MODULE_CONTRACT>
+<purpose>scalars — wire scalar formats — foundation layer (schema/time/hash) within the forge-motion package of the forge monorepo.</purpose>
+<non-goals>
+  <item>Do not broaden this module's scope beyond its exports — sibling responsibilities live in their own modules of the same package.</item>
+</non-goals>
+</MODULE_CONTRACT>
+<CHANGE_SUMMARY>
+  <item>Compass hygiene remediation — no product-local RFC governs this change; the work is central WP-1 validation substance clearance under the business control plane.</item>
+</CHANGE_SUMMARY>
+*/
+
 /** Wire scalar formats — foundation layer (schema/time/hash).
  * These are contract-fixed scalar shapes from contracts/records.schema.json,
  * not domain semantics: every layer may depend on them, they depend on nothing

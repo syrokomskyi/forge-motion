@@ -1,3 +1,15 @@
+/*
+<MODULE_CONTRACT>
+<purpose>M15-T01 — budget ledger. Integer minor units only, BigInt math, single currency. An atomic file transaction reads cap + committed + unresolved reserves and appends a reservation only when cap >=</purpose>
+<non-goals>
+  <item>Do not broaden this module's scope beyond its exports — sibling responsibilities live in their own modules of the same package.</item>
+</non-goals>
+</MODULE_CONTRACT>
+<CHANGE_SUMMARY>
+  <item>Compass hygiene remediation — no product-local RFC governs this change; the work is central WP-1 validation substance clearance under the business control plane.</item>
+</CHANGE_SUMMARY>
+*/
+
 /** M15-T01 — budget ledger.
  * Integer minor units only, BigInt math, single currency. An atomic file
  * transaction reads cap + committed + unresolved reserves and appends a

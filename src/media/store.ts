@@ -1,3 +1,15 @@
+/*
+<MODULE_CONTRACT>
+<purpose>M08 — scoped blob store, rights, backup/restore within the forge-motion package of the forge monorepo.</purpose>
+<non-goals>
+  <item>Do not broaden this module's scope beyond its exports — sibling responsibilities live in their own modules of the same package.</item>
+</non-goals>
+</MODULE_CONTRACT>
+<CHANGE_SUMMARY>
+  <item>Compass hygiene remediation — no product-local RFC governs this change; the work is central WP-1 validation substance clearance under the business control plane.</item>
+</CHANGE_SUMMARY>
+*/
+
 /** M08 — scoped blob store, rights, backup/restore.
  * Blobs are content-addressed (scope,sha256), staged then published via
  * atomic no-clobber rename; reads rehash — a tampered byte is a hard error,

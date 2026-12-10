@@ -1,3 +1,15 @@
+/*
+<MODULE_CONTRACT>
+<purpose>M20-T01/T02 — observation capture and promotion pipeline within the forge-motion package of the forge monorepo.</purpose>
+<non-goals>
+  <item>Do not broaden this module's scope beyond its exports — sibling responsibilities live in their own modules of the same package.</item>
+</non-goals>
+</MODULE_CONTRACT>
+<CHANGE_SUMMARY>
+  <item>Compass hygiene remediation — no product-local RFC governs this change; the work is central WP-1 validation substance clearance under the business control plane.</item>
+</CHANGE_SUMMARY>
+*/
+
 /** M20-T01/T02 — observation capture and promotion pipeline.
  * An observation is an append-only record of an attempt — saving it never
  * mutates an accepted rule (self-edit of accepted knowledge is rejected

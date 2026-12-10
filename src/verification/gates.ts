@@ -1,3 +1,15 @@
+/*
+<MODULE_CONTRACT>
+<purpose>gates — M21-T02 — technical gate runners within the forge-motion package of the forge monorepo.</purpose>
+<non-goals>
+  <item>Do not broaden this module's scope beyond its exports — sibling responsibilities live in their own modules of the same package.</item>
+</non-goals>
+</MODULE_CONTRACT>
+<CHANGE_SUMMARY>
+  <item>Compass hygiene remediation — no product-local RFC governs this change; the work is central WP-1 validation substance clearance under the business control plane.</item>
+</CHANGE_SUMMARY>
+*/
+
 /** M21-T02 — technical gate runners.
  * Each runner checks the ACTUAL artifact — decoded streams, bytes and
  * ledger — never filenames, adapter claims or source code. A runner

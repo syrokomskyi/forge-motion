@@ -1,3 +1,15 @@
+/*
+<MODULE_CONTRACT>
+<purpose>authorize — m07 — actor, grants, approval binding, assignment contracts</purpose>
+<non-goals>
+  <item>Do not broaden this module's scope beyond its exports — sibling responsibilities live in their own modules of the same package.</item>
+</non-goals>
+</MODULE_CONTRACT>
+<CHANGE_SUMMARY>
+  <item>Compass hygiene remediation — no product-local RFC governs this change; the work is central WP-1 validation substance clearance under the business control plane.</item>
+</CHANGE_SUMMARY>
+*/
+
 /** M07 — actor, grants, approval binding, assignment contracts.
  * The actor comes from the trusted host principal (GovernancePort), never
  * from request payload. Grants expire, scope-limit and action-limit by

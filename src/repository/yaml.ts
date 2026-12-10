@@ -1,3 +1,15 @@
+/*
+<MODULE_CONTRACT>
+<purpose>M05-T01 — safe YAML/frontmatter reader within the forge-motion package of the forge monorepo.</purpose>
+<non-goals>
+  <item>Do not broaden this module's scope beyond its exports — sibling responsibilities live in their own modules of the same package.</item>
+</non-goals>
+</MODULE_CONTRACT>
+<CHANGE_SUMMARY>
+  <item>Compass hygiene remediation — no product-local RFC governs this change; the work is central WP-1 validation substance clearance under the business control plane.</item>
+</CHANGE_SUMMARY>
+*/
+
 /** M05-T01 — safe YAML/frontmatter reader.
  * YAML 1.2 core subset only: no anchors/aliases/merge keys/custom tags,
  * no duplicate or non-string keys, no float literals, no date coercion.

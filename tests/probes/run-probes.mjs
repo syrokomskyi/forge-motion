@@ -1,4 +1,17 @@
 #!/usr/bin/env node
+
+/*
+<MODULE_CONTRACT>
+<purpose>run-probes — engine probe driver executing real renders verified by ffprobe with hashed receipts; a missing binary yields an explicit fail-closed receipt, never a skipped pass.</purpose>
+<non-goals>
+  <item>Do not broaden this module's scope beyond its exports — sibling responsibilities live in their own modules of the same package.</item>
+</non-goals>
+</MODULE_CONTRACT>
+<CHANGE_SUMMARY>
+  <item>Compass hygiene remediation — no product-local RFC governs this change; the work is central WP-1 validation substance clearance under the business control plane.</item>
+</CHANGE_SUMMARY>
+*/
+
 // M02-T02 engine probes — real renders, ffprobe-verified, hashed receipts.
 // Missing binary => explicit fail-closed receipt, never a skipped pass.
 // Usage: node tests/probes/run-probes.mjs [engine ...]

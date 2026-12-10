@@ -1,3 +1,15 @@
+/*
+<MODULE_CONTRACT>
+<purpose>hash — M05-T01 base — canonical byte form + revision digest</purpose>
+<non-goals>
+  <item>Do not broaden this module's scope beyond its exports — sibling responsibilities live in their own modules of the same package.</item>
+</non-goals>
+</MODULE_CONTRACT>
+<CHANGE_SUMMARY>
+  <item>Compass hygiene remediation — no product-local RFC governs this change; the work is central WP-1 validation substance clearance under the business control plane.</item>
+</CHANGE_SUMMARY>
+*/
+
 /** M05-T01 base — canonical byte form + revision digest.
  * Revision = SHA-256 over canonical JSON: keys sorted recursively, no
  * whitespace, undefined dropped, bigint serialized as decimal string.

@@ -1,3 +1,15 @@
+/*
+<MODULE_CONTRACT>
+<purpose>contract — M11-T03 — adapter conformance harness within the forge-motion package of the forge monorepo.</purpose>
+<non-goals>
+  <item>Do not broaden this module's scope beyond its exports — sibling responsibilities live in their own modules of the same package.</item>
+</non-goals>
+</MODULE_CONTRACT>
+<CHANGE_SUMMARY>
+  <item>Compass hygiene remediation — no product-local RFC governs this change; the work is central WP-1 validation substance clearance under the business control plane.</item>
+</CHANGE_SUMMARY>
+*/
+
 /** M11-T03 — adapter conformance harness.
  * The same core assertions run against the fixture adapter and at least one
  * real adapter: probe reports the exact binary/version, render returns a

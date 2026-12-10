@@ -1,3 +1,15 @@
+/*
+<MODULE_CONTRACT>
+<purpose>snapshot — M10-T02 — immutable execution snapshots and invalidation within the forge-motion package of the forge monorepo.</purpose>
+<non-goals>
+  <item>Do not broaden this module's scope beyond its exports — sibling responsibilities live in their own modules of the same package.</item>
+</non-goals>
+</MODULE_CONTRACT>
+<CHANGE_SUMMARY>
+  <item>Compass hygiene remediation — no product-local RFC governs this change; the work is central WP-1 validation substance clearance under the business control plane.</item>
+</CHANGE_SUMMARY>
+*/
+
 /** M10-T02 — immutable execution snapshots and invalidation.
  * A snapshot binds exact input refs, raw source hashes, adapter id/version and
  * tool digest, environment/lock digest, normalized options, profile and

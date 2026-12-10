@@ -1,3 +1,15 @@
+/*
+<MODULE_CONTRACT>
+<purpose>governance — declares and implements MotionPrincipal, MotionAction, MotionGrant for the forge-motion package surface</purpose>
+<non-goals>
+  <item>Do not broaden this module's scope beyond its exports — sibling responsibilities live in their own modules of the same package.</item>
+</non-goals>
+</MODULE_CONTRACT>
+<CHANGE_SUMMARY>
+  <item>Compass hygiene remediation — no product-local RFC governs this change; the work is central WP-1 validation substance clearance under the business control plane.</item>
+</CHANGE_SUMMARY>
+*/
+
 import type { PluginContext } from "@warpgogol/forge/sdk";
 
 import { err, ok, type Result } from "../errors.ts";

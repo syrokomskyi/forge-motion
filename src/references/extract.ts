@@ -1,3 +1,15 @@
+/*
+<MODULE_CONTRACT>
+<purpose>extract — M18-T01 — timed reference records within the forge-motion package of the forge monorepo.</purpose>
+<non-goals>
+  <item>Do not broaden this module's scope beyond its exports — sibling responsibilities live in their own modules of the same package.</item>
+</non-goals>
+</MODULE_CONTRACT>
+<CHANGE_SUMMARY>
+  <item>Compass hygiene remediation — no product-local RFC governs this change; the work is central WP-1 validation substance clearance under the business control plane.</item>
+</CHANGE_SUMMARY>
+*/
+
 /** M18-T01 — timed reference records.
  * A Reference binds a source to an exact half-open time range at a
  * declared rate, an observed technique, the inference drawn from it,

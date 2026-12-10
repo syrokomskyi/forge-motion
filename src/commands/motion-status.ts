@@ -1,3 +1,15 @@
+/*
+<MODULE_CONTRACT>
+<purpose>motion-status — read-only program state report: the vendored spec status, the local-to-native RFC map and the audited core-binding port matrix; writes nothing and fails closed when governed records are absent.</purpose>
+<non-goals>
+  <item>Do not broaden this module's scope beyond its exports — sibling responsibilities live in their own modules of the same package.</item>
+</non-goals>
+</MODULE_CONTRACT>
+<CHANGE_SUMMARY>
+  <item>Compass hygiene remediation — no product-local RFC governs this change; the work is central WP-1 validation substance clearance under the business control plane.</item>
+</CHANGE_SUMMARY>
+*/
+
 import type { CommandModule, CommandResult, PluginContext } from "@warpgogol/forge/sdk";
 import { parse as parseYaml } from "yaml";
 

@@ -1,3 +1,15 @@
+/*
+<MODULE_CONTRACT>
+<purpose>executor — M11-T02 — adapter lifecycle: typed request/result, abort, staging</purpose>
+<non-goals>
+  <item>Do not broaden this module's scope beyond its exports — sibling responsibilities live in their own modules of the same package.</item>
+</non-goals>
+</MODULE_CONTRACT>
+<CHANGE_SUMMARY>
+  <item>Compass hygiene remediation — no product-local RFC governs this change; the work is central WP-1 validation substance clearance under the business control plane.</item>
+</CHANGE_SUMMARY>
+*/
+
 /** M11-T02 — adapter lifecycle: typed request/result, abort, staging.
  * runAdapter acquires a lease, verifies the supplied snapshot hash against
  * the recomputed digest (never trusts the request), materializes inputs in

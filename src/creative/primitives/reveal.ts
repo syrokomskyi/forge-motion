@@ -1,3 +1,15 @@
+/*
+<MODULE_CONTRACT>
+<purpose>M17-T02 — primitive: "foundry reveal" (original, seekable) within the forge-motion package of the forge monorepo.</purpose>
+<non-goals>
+  <item>Do not broaden this module's scope beyond its exports — sibling responsibilities live in their own modules of the same package.</item>
+</non-goals>
+</MODULE_CONTRACT>
+<CHANGE_SUMMARY>
+  <item>Compass hygiene remediation — no product-local RFC governs this change; the work is central WP-1 validation substance clearance under the business control plane.</item>
+</CHANGE_SUMMARY>
+*/
+
 /** M17-T02 — primitive: "foundry reveal" (original, seekable).
  * A reveal that reads as molten light pouring across the frame: a diagonal
  * luminance front with a hot leading edge sweeps the scene, then cools to

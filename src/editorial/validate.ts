@@ -1,3 +1,15 @@
+/*
+<MODULE_CONTRACT>
+<purpose>validate — M06-T02 — cut/timeline validation within the forge-motion package of the forge monorepo.</purpose>
+<non-goals>
+  <item>Do not broaden this module's scope beyond its exports — sibling responsibilities live in their own modules of the same package.</item>
+</non-goals>
+</MODULE_CONTRACT>
+<CHANGE_SUMMARY>
+  <item>Compass hygiene remediation — no product-local RFC governs this change; the work is central WP-1 validation substance clearance under the business control plane.</item>
+</CHANGE_SUMMARY>
+*/
+
 /** M06-T02 — cut/timeline validation.
  * Hard-cut track semantics (B2): clip sources bounded by the take's actual
  * frames, destinations in order with exact coverage of [0,cut.frames),

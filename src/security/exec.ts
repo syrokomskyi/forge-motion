@@ -1,3 +1,15 @@
+/*
+<MODULE_CONTRACT>
+<purpose>exec — M09-T02 — process boundary. Allowlisted binary + argv templates only, execFile without shell, explicit env allowlist (no inherited secrets), cancellation via</purpose>
+<non-goals>
+  <item>Do not broaden this module's scope beyond its exports — sibling responsibilities live in their own modules of the same package.</item>
+</non-goals>
+</MODULE_CONTRACT>
+<CHANGE_SUMMARY>
+  <item>Compass hygiene remediation — no product-local RFC governs this change; the work is central WP-1 validation substance clearance under the business control plane.</item>
+</CHANGE_SUMMARY>
+*/
+
 /** M09-T02 — process boundary.
  * Allowlisted binary + argv templates only, execFile without shell, explicit
  * env allowlist (no inherited secrets), cancellation via AbortSignal.
