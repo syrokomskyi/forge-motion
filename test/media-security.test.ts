@@ -131,6 +131,6 @@ describe("M09-T03 local browser security", () => {
   it("artifact streaming stays under the media root", () => {
     const ok = resolveStreamPath(dir, "objects/project/x/file.mp4");
     expect(ok.startsWith(dir)).toBe(true);
-    fail(() => resolveStreamPath(dir, "../../etc/passwd"), "INVALID_SCHEMA");
+    fail(() => resolveStreamPath(dir, "../../etc/passwd"), "INVALID_SCHEMA"); // pkg-health-10: traversal attack fixture, never resolved as a package path
   });
 });
