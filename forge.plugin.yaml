@@ -1,6 +1,6 @@
 schema: forge:plugin-manifest/v1
 id: forge-motion
-version: 0.1.2
+version: 0.1.3
 # Tested against @warpgogol/forge 10.13.3 (RFC-1648 plugin SDK).
 forgeRange: ">=10.13.0"
 capabilities:
